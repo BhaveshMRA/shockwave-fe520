@@ -66,7 +66,7 @@ Finance has a standard tool for this, the \textbf{event study}~\cite{mackinlay19
 
 \paragraph{Modules.} The course asks for at least three; we built four (Table~\ref{tab:modules}).
 
-\begin{table}[h]
+\begin{table}[ht]
 \caption{Modules, owners and main functions.}\label{tab:modules}
 \small
 \begin{tabular}{@{}p{1.25cm}p{1.35cm}p{5.0cm}@{}}
@@ -83,7 +83,7 @@ Module & Owner & Functions \\
 
 \paragraph{Allowed packages.} We used only the five permitted libraries plus Python's built-in \texttt{math} and \texttt{os} (Table~\ref{tab:packages}). We deliberately avoided machine learning: the only ``model'' is a straight line fitted with \texttt{numpy.polyfit}.
 
-\begin{table}[h]
+\begin{table}[ht]
 \caption{How each allowed package is used.}\label{tab:packages}
 \small
 \begin{tabular}{@{}p{1.6cm}p{6.0cm}@{}}
@@ -109,6 +109,7 @@ Figure~\ref{fig:workflow} shows the end-to-end workflow and Figure~\ref{fig:arch
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{diagram_workflow}
+  \Description{ShockWave workflow, from picking events to charts. Colors match the module that does each step: data (blue), events (orange), risk (green), plots (violet).}
   \caption{ShockWave workflow, from picking events to charts. Colors match the module that does each step: data (blue), events (orange), risk (green), plots (violet).}
   \label{fig:workflow}
 \end{figure*}
@@ -116,6 +117,7 @@ Figure~\ref{fig:workflow} shows the end-to-end workflow and Figure~\ref{fig:arch
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{diagram_architecture}
+  \Description{Package architecture and data flow. Owners in brackets.}
   \caption{Package architecture and data flow. Owners in brackets.}
   \label{fig:arch}
 \end{figure}
@@ -151,6 +153,7 @@ The event study works in three steps (Figure~\ref{fig:window}).
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{diagram_event_window}
+  \Description{The two windows of an event study. ``Normal'' behaviour is learned from about six months that end two weeks before the news, so the news itself cannot leak in.}
   \caption{The two windows of an event study. ``Normal'' behaviour is learned from about six months that end two weeks before the news, so the news itself cannot leak in.}
   \label{fig:window}
 \end{figure}
@@ -227,6 +230,7 @@ Missing / broken CSV & error naming the file \\
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{screenshot_run_errors}
+  \Description{Screenshot: the error-handling demo in run\_analysis.py. Every mistake produces a one-line explanation instead of a traceback.}
   \caption{Screenshot: the error-handling demo in \texttt{run\_analysis.py}. Every mistake produces a one-line explanation instead of a traceback.}
   \label{fig:shot-errors}
 \end{figure}
@@ -248,6 +252,7 @@ The suite runs offline in about two seconds with plain \texttt{python} (and also
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{screenshot_tests}
+  \Description{Screenshot: the test suite passing.}
   \caption{Screenshot: the test suite passing.}
   \label{fig:shot-tests}
 \end{figure}
@@ -260,6 +265,7 @@ The suite runs offline in about two seconds with plain \texttt{python} (and also
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{screenshot_run_data}
+  \Description{Screenshot: run\_analysis.py downloading real data and starting the event study.}
   \caption{Screenshot: \texttt{run\_analysis.py} downloading real data and starting the event study.}
   \label{fig:shot-run}
 \end{figure}
@@ -289,6 +295,7 @@ Date & Day & Actual & Expected & Abnormal & CAR \\
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{prices_2025-01-27}
+  \Description{DeepSeek shock: prices rebased to 100. Nvidia and the chip fund fell hard; utilities and gold barely moved.}
   \caption{DeepSeek shock: prices rebased to 100. Nvidia and the chip fund fell hard; utilities and gold barely moved.}
   \label{fig:deepseek-prices}
 \end{figure}
@@ -296,6 +303,7 @@ Date & Day & Actual & Expected & Abnormal & CAR \\
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{car_2025-01-27}
+  \Description{DeepSeek shock: cumulative abnormal return. Nvidia's drop is stock-specific and does not reverse within the week.}
   \caption{DeepSeek shock: cumulative abnormal return. Nvidia's drop is stock-specific and does not reverse within the week.}
   \label{fig:deepseek-car}
 \end{figure}
@@ -307,6 +315,7 @@ Figure~\ref{fig:heat-day0} shows the news-day abnormal return for every stock an
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.92\textwidth]{heatmap_day0_abnormal}
+  \Description{News-day abnormal return (\%): the part of each move the market alone cannot explain. Red = hurt by the news, blue = helped.}
   \caption{News-day abnormal return (\%): the part of each move the market alone cannot explain. Red = hurt by the news, blue = helped.}
   \label{fig:heat-day0}
 \end{figure*}
@@ -314,6 +323,7 @@ Figure~\ref{fig:heat-day0} shows the news-day abnormal return for every stock an
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.92\textwidth]{heatmap_car_week}
+  \Description{Cumulative abnormal return over the news week, days 0 to $+5$ (\%).}
   \caption{Cumulative abnormal return over the news week, days 0 to $+5$ (\%).}
   \label{fig:heat-car}
 \end{figure*}
@@ -347,6 +357,7 @@ Rebound & TLT & $+0.3$ & $-0.5$ & $-3.1$ & 0.043 \\
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{prices_2025-04-03}
+  \Description{``Liberation Day'' tariffs: prices rebased to 100. Apple fell furthest and recovered slowest; gold rose after the first shock.}
   \caption{``Liberation Day'' tariffs: prices rebased to 100. Apple fell furthest and recovered slowest; gold rose after the first shock.}
   \label{fig:tariff-prices}
 \end{figure}
@@ -354,6 +365,7 @@ Rebound & TLT & $+0.3$ & $-0.5$ & $-3.1$ & 0.043 \\
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{car_2025-04-03}
+  \Description{Tariff week: cumulative abnormal returns. Apple is the only stock with a large, lasting negative CAR.}
   \caption{Tariff week: cumulative abnormal returns. Apple is the only stock with a large, lasting negative CAR.}
   \label{fig:tariff-car}
 \end{figure}
@@ -361,6 +373,7 @@ Rebound & TLT & $+0.3$ & $-0.5$ & $-3.1$ & 0.043 \\
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{car_2025-04-09}
+  \Description{90-day tariff pause: gold, Apple and emerging markets gained the most beyond the market's rally.}
   \caption{90-day tariff pause: gold, Apple and emerging markets gained the most beyond the market's rally.}
   \label{fig:pause-car}
 \end{figure}
@@ -370,6 +383,7 @@ Rebound & TLT & $+0.3$ & $-0.5$ & $-3.1$ & 0.043 \\
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{prices_2026-11-20}
+  \Description{November 2026: Nvidia fell 14\% on the probe reports, then jumped 31.5\% on the next trading day.}
   \caption{November 2026: Nvidia fell 14\% on the probe reports, then jumped 31.5\% on the next trading day.}
   \label{fig:nov-prices}
 \end{figure}
@@ -377,6 +391,7 @@ Rebound & TLT & $+0.3$ & $-0.5$ & $-3.1$ & 0.043 \\
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{car_2026-11-20}
+  \Description{Nvidia probe crash and rebound: the abnormal return swings from about $-8\%$ to $+14\%$ in one day.}
   \caption{Nvidia probe crash and rebound: the abnormal return swings from about $-8\%$ to $+14\%$ in one day.}
   \label{fig:nov-car}
 \end{figure}
@@ -384,6 +399,7 @@ Rebound & TLT & $+0.3$ & $-0.5$ & $-3.1$ & 0.043 \\
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{car_2026-11-05}
+  \Description{AI data-center selloff (5 Nov 2026): Nvidia's CAR keeps falling through the week.}
   \caption{AI data-center selloff (5 Nov 2026): Nvidia's CAR keeps falling through the week.}
   \label{fig:nov5-car}
 \end{figure}
@@ -396,6 +412,7 @@ We ran \texttt{find\_shock\_days} with $z = 4$ (a move more than four times the 
   \centering
   \includegraphics[width=0.49\textwidth]{shock_timeline_spy}\hfill
   \includegraphics[width=0.49\textwidth]{shock_timeline_nvda}
+  \Description{Every daily move since June 2024 (blue up, red down) with shock days ($|z| \geq 4$) circled. Left: S\&P 500. Right: Nvidia.}
   \caption{Every daily move since June 2024 (blue up, red down) with shock days ($|z| \geq 4$) circled. Left: S\&P~500. Right: Nvidia.}
   \label{fig:shock-spy}\label{fig:shock-nvda}
 \end{figure*}
@@ -446,6 +463,7 @@ Probe crash & NVDA & $-14.0\%$ & $-14.0\%$ & 1 \\
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{drawdown}
+  \Description{Drawdown: how far each asset sat below its previous peak. Two deep valleys: April 2025 (tariffs) and November 2026 (AI selloff).}
   \caption{Drawdown: how far each asset sat below its previous peak. Two deep valleys: April 2025 (tariffs) and November 2026 (AI selloff).}
   \label{fig:dd}
 \end{figure}
@@ -453,6 +471,7 @@ Probe crash & NVDA & $-14.0\%$ & $-14.0\%$ & 1 \\
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{volatility}
+  \Description{Rolling 20-day volatility with event dates (dashed). Volatility jumps right after each shock.}
   \caption{Rolling 20-day volatility with event dates (dashed). Volatility jumps right after each shock.}
   \label{fig:vol}
 \end{figure}
@@ -502,6 +521,7 @@ The code, results, report and slides are public on GitHub (Figure~\ref{fig:githu
   \centering
   \includegraphics[width=0.49\textwidth]{screenshot_github_repo}\hfill
   \includegraphics[width=0.49\textwidth]{screenshot_github_code}
+  \Description{Screenshots of the public GitHub repository (https://github.com/BhaveshMRA/shockwave-fe520). Left: project page with folders and the rendered README. Right: the documented events.py module, including the catalog of real events.}
   \caption{Screenshots of the public GitHub repository (\url{https://github.com/BhaveshMRA/shockwave-fe520}). Left: project page with folders and the rendered README. Right: the documented \texttt{events.py} module, including the catalog of real events.}
   \label{fig:github}
 \end{figure*}
@@ -523,6 +543,7 @@ The work was split by module so that each member owned a clear, testable part (F
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{diagram_team}
+  \Description{Roles and ownership.}
   \caption{Roles and ownership.}
   \label{fig:team}
 \end{figure}
@@ -544,6 +565,7 @@ Neha & Wrote \texttt{risk.py} (volatility, drawdown, VaR, recovery, scorecards) 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{diagram_gantt}
+  \Description{Project plan by week and owner.}
   \caption{Project plan by week and owner.}
   \label{fig:gantt}
 \end{figure}

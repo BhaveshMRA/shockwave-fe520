@@ -44,8 +44,3 @@ One custom exception, `ShockwaveError`, with a plain-English fix in every messag
 | **numpy** | line fit for alpha/beta (`polyfit`), square roots, percentiles, array logic |
 | **matplotlib** | all charts and the report diagrams |
 | **datetime** | strict `YYYY-MM-DD` date parsing and validation |
-
-## 5. Plan
-
-Week 1 topic & proposal · weeks 2–3 modules · week 4 tests & error handling ·
-week 5 real-data case study · week 6 report · week 7 slides & rehearsal.

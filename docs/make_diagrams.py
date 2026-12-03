@@ -116,27 +116,6 @@ def team():
     save(fig, "diagram_team.png")
 
 
-def gantt():
-    tasks = [("Topic & proposal", 0, 1, "All"), ("Data module", 1, 2, "Bhavesh"), ("Event study", 1.5, 2.5, "Sanjana"),
-             ("Risk + plots", 2, 2.5, "Neha"), ("Tests & error handling", 3, 1.5, "Neha"),
-             ("Real-data case study", 3.5, 1.5, "Bhavesh"), ("Report", 4.5, 1.5, "All"), ("Slides & rehearsal", 5, 1, "Neha")]
-    color = {"All": INK, "Bhavesh": BLUE, "Sanjana": ORANGE, "Neha": AQUA}
-    fig, ax = plt.subplots(figsize=(10, 3.6))
-    for i, (t, s, d, who) in enumerate(tasks):
-        ax.barh(i, d, left=s, color=color[who], height=0.55)
-        ax.text(s + d + 0.08, i, who, va="center", fontsize=9, color=MUTED)
-    ax.set_yticks(range(len(tasks)), [t[0] for t in tasks])
-    ax.invert_yaxis()
-    ax.set_xticks(range(7), [f"week {w}" for w in range(1, 8)])
-    ax.set_xlim(0, 7)
-    for s in ("top", "right", "left"):
-        ax.spines[s].set_visible(False)
-    ax.tick_params(axis="y", length=0)
-    ax.grid(axis="x", color="#e6e6e6")
-    ax.set_title("Project plan", loc="left", weight="bold")
-    save(fig, "diagram_gantt.png")
-
-
 def terminal(src, name, title, max_lines=48, start=0):
     with open(src) as f:
         lines = [ln.rstrip("\n") for ln in f][start:start + max_lines]
@@ -160,7 +139,6 @@ if __name__ == "__main__":
     workflow()
     event_window()
     team()
-    gantt()
     res = os.path.join(ROOT, "results")
     terminal(os.path.join(res, "test_log.txt"), "screenshot_tests.png", "Terminal - python tests/test_shockwave.py")
     terminal(os.path.join(res, "run_log.txt"), "screenshot_run_data.png", "Terminal - python examples/run_analysis.py (part 1)", 46, 0)

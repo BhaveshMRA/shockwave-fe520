@@ -1,0 +1,563 @@
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage{listings}
+\usepackage{booktabs}
+\graphicspath{{figures/}}
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\definecolor{codebg}{HTML}{F4F4F4}
+\lstset{basicstyle=\ttfamily\footnotesize, backgroundcolor=\color{codebg}, frame=none,
+  breaklines=true, columns=fullflexible, keepspaces=true, xleftmargin=4pt, xrightmargin=4pt,
+  keywordstyle=\color[HTML]{257DE0}\bfseries, commentstyle=\color[HTML]{666666}\itshape,
+  stringstyle=\color[HTML]{008A17}, language=Python, showstringspaces=false}
+
+\begin{document}
+
+\title{ShockWave: A Python Package for Measuring How Headlines Move Markets}
+\subtitle{FE 520 Final Project Report: Tariffs and the AI Trade, 2025--2026}
+
+\author{Bhavesh Maurya}
+\affiliation{%
+  \institution{Stevens Institute of Technology}
+  \city{Hoboken}
+  \state{NJ}
+  \country{USA}}
+
+\author{Sanjana}
+\affiliation{%
+  \institution{Stevens Institute of Technology}
+  \city{Hoboken}
+  \state{NJ}
+  \country{USA}}
+
+\author{Neha}
+\affiliation{%
+  \institution{Stevens Institute of Technology}
+  \city{Hoboken}
+  \state{NJ}
+  \country{USA}}
+
+\renewcommand{\shortauthors}{Maurya, Sanjana and Neha}
+
+\begin{abstract}
+When stocks crash, the news always offers a reason: ``tariffs'', ``AI fears'', ``an accounting probe''. But was the stock really hit by the news, or was the whole market just falling? We built \textbf{ShockWave}, a Python package that answers this with an \emph{event study}. It downloads real prices with \texttt{yfinance}, learns how a stock normally moves with the market, measures the extra (``abnormal'') move after the news, tests whether that move is bigger than everyday noise, and scores the damage: drawdown, Value at Risk and days to recover. The package has four modules (data, events, risk, plots), uses only pandas, numpy, matplotlib, datetime and yfinance, and turns every user mistake into a plain-English \texttt{ShockwaveError}. We applied it to six real shocks of 2025--2026 across eight assets: the DeepSeek AI shock, the ``Liberation Day'' tariffs and the 90-day pause, and the November 2026 AI selloff. Nvidia's 17.0\% fall on the DeepSeek day was mostly its own: the market explains only 3.7 points of it (abnormal $-13.2\%$, $p=0.017$), and it took 92 trading days to recover. Tariff shocks, in contrast, were mostly \emph{market-wide}: Apple was the clear exception (abnormal $-8.4\%$ over the week, $p=0.007$, 87 days to recover). A blind shock detector, told nothing about the news, flagged all five Nvidia event days as its five biggest moves since mid-2024. Code: \url{https://github.com/BhaveshMRA/shockwave-fe520}.
+\end{abstract}
+
+\keywords{event study, abnormal returns, tariffs, AI stocks, Python package, risk}
+
+\maketitle
+
+%% ---------------------------------------------------------------
+\section{Introduction}
+
+The last two years gave investors a crash course in headline risk. On 27 January 2025 a Chinese start-up, DeepSeek, showed an AI model that was far cheaper to build than expected, and Nvidia lost 17\% in one day. On 2 April 2025 the United States announced sweeping tariffs on almost every trading partner (``Liberation Day''), and the S\&P~500 fell about 11\% in two trading days; a week later a 90-day pause produced one of the largest one-day rallies on record (+10.5\%). In November 2026 AI stocks fell into a correction: the Nasdaq dropped sharply on 5 November amid fears of slower data-center spending~\cite{yahoo2026correction}, and on 20 November Nvidia fell 14\% after reports that the SEC was examining its accounting~\cite{axios2026nvda,cnbc2026streak}. It then jumped 31.5\% on the next trading day.
+
+A reader of these headlines faces a simple question that news stories rarely answer: \emph{how much of a stock's move was caused by the news, and how much was just the market?} If the whole market falls 5\% and a stock that usually moves twice as much as the market falls 10\%, the stock did exactly what it always does. Only the part \emph{beyond} that is news about the stock.
+
+Finance has a standard tool for this, the \textbf{event study}~\cite{mackinlay1997,brownwarner1985}. Our project packages it in a small, readable Python library, \textbf{ShockWave}, and applies it to the real shocks of 2025--2026. The report follows the course steps: proposal (Section~\ref{sec:proposal}), design (Section~\ref{sec:design}), implementation of each module (Section~\ref{sec:modules}), error handling and testing (Sections~\ref{sec:errors}--\ref{sec:tests}), results on real data (Section~\ref{sec:results}), design decisions and challenges (Sections~\ref{sec:decisions}--\ref{sec:challenges}), documentation (Section~\ref{sec:docs}) and team contributions (Section~\ref{sec:team}).
+
+%% ---------------------------------------------------------------
+\section{Proposal}\label{sec:proposal}
+
+\paragraph{Purpose and audience.} ShockWave lets anyone check a headline against data in a few lines of code. Our target users are finance students, beginner investors who want to understand a big move, and analysts who need a quick, reproducible event study without heavy statistics libraries.
+
+\paragraph{Modules.} The course asks for at least three; we built four (Table~\ref{tab:modules}).
+
+\begin{table}[h]
+\caption{Modules, owners and main functions.}\label{tab:modules}
+\small
+\begin{tabular}{@{}p{1.25cm}p{1.35cm}p{5.0cm}@{}}
+\toprule
+Module & Owner & Functions \\
+\midrule
+\texttt{data} & Bhavesh & \texttt{load\_prices}, \texttt{load\_csv}, \texttt{clean\_prices}, \texttt{to\_returns}, \texttt{parse\_date} \\
+\texttt{events} & Sanjana & \texttt{event\_study}, \texttt{scan\_events}, \texttt{find\_shock\_days}, \texttt{EVENTS} catalog \\
+\texttt{risk} & Neha & \texttt{annualized\_volatility}, \texttt{max\_drawdown}, \texttt{value\_at\_risk}, \texttt{recovery\_days}, \texttt{shock\_scorecard} \\
+\texttt{plots} & Neha & price paths, CAR paths, heatmaps, shock timeline, drawdown, volatility \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Allowed packages.} We used only the five permitted libraries plus Python's built-in \texttt{math} and \texttt{os} (Table~\ref{tab:packages}). We deliberately avoided machine learning: the only ``model'' is a straight line fitted with \texttt{numpy.polyfit}.
+
+\begin{table}[h]
+\caption{How each allowed package is used.}\label{tab:packages}
+\small
+\begin{tabular}{@{}p{1.6cm}p{6.0cm}@{}}
+\toprule
+Package & Use in ShockWave \\
+\midrule
+yfinance & download daily split- and dividend-adjusted prices \\
+pandas & price and return tables, cleaning, rolling windows, pivots, CSV in/out \\
+numpy & line fit (alpha, beta), square roots, percentiles, array logic \\
+matplotlib & every chart and every diagram in this report \\
+datetime & strict \texttt{YYYY-MM-DD} parsing and validation of user dates \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Error plan.} One custom exception, \texttt{ShockwaveError}, with a message that says what went wrong \emph{and how to fix it}; \texttt{try/except} around the network download and around every pair in a batch scan (details in Section~\ref{sec:errors}).
+
+%% ---------------------------------------------------------------
+\section{Package Design}\label{sec:design}
+
+Figure~\ref{fig:workflow} shows the end-to-end workflow and Figure~\ref{fig:arch} the architecture. Data flows one way: Yahoo Finance $\rightarrow$ \texttt{data} (clean prices and returns) $\rightarrow$ \texttt{events} and \texttt{risk} $\rightarrow$ \texttt{plots}. Every module imports \texttt{ShockwaveError} from a tiny \texttt{errors} module, so users need to catch only one exception type.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{diagram_workflow}
+  \caption{ShockWave workflow, from picking events to charts. Colors match the module that does each step: data (blue), events (orange), risk (green), plots (violet).}
+  \label{fig:workflow}
+\end{figure*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{diagram_architecture}
+  \caption{Package architecture and data flow. Owners in brackets.}
+  \label{fig:arch}
+\end{figure}
+
+The project layout is:
+\begin{lstlisting}[language={}]
+shockwave/   errors.py data.py events.py risk.py plots.py
+tests/       test_shockwave.py   (offline, fake market)
+examples/    run_analysis.py     (real 2025-26 case study)
+results/     CSV tables, logs, figures/
+docs/        proposal.md, make_diagrams.py
+report/      main.tex (this report)
+slides/      ShockWave_Presentation.pptx
+\end{lstlisting}
+
+%% ---------------------------------------------------------------
+\section{Modules}\label{sec:modules}
+
+\subsection{Data module (Bhavesh)}
+
+\texttt{load\_prices(tickers, start, end, cache=None)} validates its inputs, downloads adjusted closing prices with \texttt{yfinance}, and cleans them. Cleaning (\texttt{clean\_prices}) sorts dates, removes duplicate days, turns text into numbers, drops empty columns, fills gaps of up to three days (holidays, trading halts) and rejects zero or negative prices. Tickers Yahoo does not recognise are dropped with a warning instead of a crash. If \texttt{cache} is given, a good download is saved to CSV; if a later download fails (no internet), the saved copy is used automatically. \texttt{to\_returns} turns prices into daily percentage changes.
+
+\begin{lstlisting}
+prices = sw.load_prices(["NVDA", "SPY"], "2024-06-01",
+                        "2025-06-30", cache="prices.csv")
+returns = sw.to_returns(prices)
+\end{lstlisting}
+
+\subsection{Event-study module (Sanjana)}
+
+The event study works in three steps (Figure~\ref{fig:window}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{diagram_event_window}
+  \caption{The two windows of an event study. ``Normal'' behaviour is learned from about six months that end two weeks before the news, so the news itself cannot leak in.}
+  \label{fig:window}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Learn normal.} Over the estimation window (trading days $-130$ to $-11$) we fit the \emph{market model}
+  \[ R_{\text{stock},t} = \alpha + \beta\, R_{\text{market},t} + \varepsilon_t . \]
+  Beta is the stock's ``gear ratio'': $\beta = 2.6$ means that when the market moves 1\%, the stock usually moves 2.6\%. We use \texttt{numpy.polyfit}, and $\sigma$, the standard deviation of the leftovers $\varepsilon_t$, measures the size of a normal day's surprise.
+  \item \textbf{Measure the gap.} In the event window (day 0 to day $+5$) the \emph{abnormal return} is $AR_t = R_{\text{stock},t} - (\alpha + \beta R_{\text{market},t})$, and the cumulative abnormal return is $CAR = \sum_t AR_t$.
+  \item \textbf{Test it.} $t = CAR / (\sigma\sqrt{L})$, where $L$ is the number of event days; the two-sided p-value uses the normal approximation $p = \operatorname{erfc}(|t|/\sqrt{2})$ from Python's \texttt{math} module. $p < 0.05$ means ``bigger than everyday noise''.
+\end{enumerate}
+
+\texttt{event\_study} returns a day-by-day table and a summary dictionary. \texttt{scan\_events} runs it for every stock and event and collects one summary table. The module also stores a catalog of the six real events (\texttt{EVENTS}, Table~\ref{tab:events}). Finally, \texttt{find\_shock\_days} spots unusual days \emph{without being told the news}: a day is a shock when its return is more than $z$ times the stock's typical daily move over the previous 60 days (only past data is used).
+
+\begin{table}[t]
+\caption{The six real events studied. ``Date'' is the first trading day the market could react.}\label{tab:events}
+\small
+\begin{tabular}{@{}p{2.5cm}p{1.45cm}p{3.6cm}@{}}
+\toprule
+Event & Date & What happened \\
+\midrule
+DeepSeek AI shock & 2025-01-27 & cheap Chinese AI model; fears of lower chip demand \\
+``Liberation Day'' tariffs & 2025-04-03 & sweeping US tariffs announced after the close on 2 April \\
+90-day tariff pause & 2025-04-09 & most new tariffs paused for 90 days \\
+AI data-center selloff & 2026-11-05 & fears of slower data-center spending; Nasdaq correction~\cite{yahoo2026correction} \\
+Nvidia probe crash & 2026-11-20 & reported SEC look into Nvidia's accounting, leadership worries~\cite{axios2026nvda,cnbc2026streak} \\
+Nvidia rebound & 2026-11-23 & leadership worries ease; record snap-back \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Risk module (Neha)}
+
+The risk module translates moves into pain a layperson understands:
+\textbf{volatility} (how jumpy, annualised: $\text{std}\times\sqrt{252}$);
+\textbf{maximum drawdown} (worst fall from a previous peak);
+\textbf{Value at Risk} (historical: ``on a bad day, 1 in 20, you could lose at least this much'');
+\textbf{recovery days} (trading days until the price closed back at its pre-news level);
+and \textbf{\texttt{shock\_scorecard}}, which combines the news-day move, the week's move, the lowest point, recovery time and volatility before versus after.
+
+\subsection{Visualization module (Neha)}
+
+Six chart functions cover every result: prices rebased to 100 on the day before the news; CAR paths; red--blue heatmaps (red = hurt, blue = helped, grey = nothing); daily-return timelines with shock days circled; drawdown (``underwater'') charts; and rolling volatility with event dates marked. Colors follow one fixed order so a ticker keeps its color across charts, and every function returns the figure and optionally saves a PNG.
+
+%% ---------------------------------------------------------------
+\section{Error Handling}\label{sec:errors}
+
+We listed the mistakes a real user would make and gave each a clear response (Table~\ref{tab:errors}). Low-level exceptions (\texttt{ValueError}, \texttt{TypeError}, \texttt{FileNotFoundError}, network errors) are caught with \texttt{try/except} and re-raised as \texttt{ShockwaveError} with a fix in the message. Two situations are handled \emph{gently} instead of failing: unknown tickers are dropped with a warning, and an event date on a weekend or holiday moves to the next trading day. In a batch scan, one failing stock--event pair is recorded with its error message while the rest of the scan continues. Figure~\ref{fig:shot-errors} shows the real output of our error-handling demo.
+
+\begin{table}[t]
+\caption{User errors and how ShockWave responds.}\label{tab:errors}
+\small
+\begin{tabular}{@{}p{2.7cm}p{4.9cm}@{}}
+\toprule
+Mistake & Response \\
+\midrule
+Date as \texttt{01/27/2025} & error: use format YYYY-MM-DD \\
+Start after end, future start & error naming both dates \\
+Ticker is a number / empty & error listing the bad items \\
+Ticker Yahoo doesn't know & warning; continue with the rest \\
+No internet & use cached CSV, else explain what to check \\
+Ticker not downloaded & error listing available tickers \\
+Event outside the data & error with the data's date range \\
+Too little history / future data & error: need $N$ days, have $M$ \\
+Window given backwards & error with the bad numbers \\
+VaR level 95 instead of 0.95 & error with an example \\
+Event on a Saturday & moved to Monday, with a note \\
+Negative or zero prices & error: prices must be positive \\
+Missing / broken CSV & error naming the file \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{screenshot_run_errors}
+  \caption{Screenshot: the error-handling demo in \texttt{run\_analysis.py}. Every mistake produces a one-line explanation instead of a traceback.}
+  \label{fig:shot-errors}
+\end{figure}
+
+%% ---------------------------------------------------------------
+\section{Testing}\label{sec:tests}
+
+Testing a finance tool on real data is hard because we do not know the ``right'' answer. So our test suite (\texttt{tests/test\_shockwave.py}) builds a \textbf{fake market where we know the truth}: a stock that follows the market with $\beta = 1.5$, plus a hidden $-10\%$ shock on 2 June 2025. The tests check that:
+\begin{itemize}
+  \item the event study recovers $\beta \approx 1.5$ and finds the hidden shock (abnormal return between $-11.5\%$ and $-8.5\%$, $p < 0.001$), and a quiet day shows no shock;
+  \item the blind shock detector ranks the hidden shock day first;
+  \item cleaning fixes reversed, duplicated and gappy data; a CSV round-trip is lossless;
+  \item drawdown and recovery match hand-computed toy examples (e.g.\ $120 \rightarrow 90$ is $-25\%$);
+  \item every chart function draws and saves a file;
+  \item every bad input in Table~\ref{tab:errors} raises \texttt{ShockwaveError} (over 30 error checks).
+\end{itemize}
+The suite runs offline in about two seconds with plain \texttt{python} (and also under \texttt{pytest}). All tests pass (Figure~\ref{fig:shot-tests}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{screenshot_tests}
+  \caption{Screenshot: the test suite passing.}
+  \label{fig:shot-tests}
+\end{figure}
+
+%% ---------------------------------------------------------------
+\section{Results: Tariffs and the AI Trade}\label{sec:results}
+
+\paragraph{Setup.} \texttt{examples/run\_analysis.py} downloads 628 trading days (3 June 2024 to 2 December 2026) for eight assets chosen to show different exposures: Nvidia (NVDA), a semiconductor fund (SMH), the Nasdaq-100 (QQQ), Apple (AAPL, China supply chain), emerging markets (EEM), gold (GLD), long Treasury bonds (TLT) and utilities (XLU). The S\&P~500 fund SPY is ``the market''. After cleaning there were no missing values. The script studies all $6 \times 8 = 48$ stock--event pairs; none failed. Figure~\ref{fig:shot-run} shows the start of the run.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{screenshot_run_data}
+  \caption{Screenshot: \texttt{run\_analysis.py} downloading real data and starting the event study.}
+  \label{fig:shot-run}
+\end{figure}
+
+\subsection{A worked example: Nvidia on the DeepSeek day}
+
+From the six months before the news, ShockWave learned $\text{NVDA} = 0.009\% + 2.65 \times \text{SPY}$. On 27 January 2025 the market fell 1.41\%, so the model expected Nvidia to fall $2.65 \times 1.41\% \approx 3.7\%$. It actually fell 17.0\%. The gap, $-13.2\%$, is the abnormal return: the part of the fall that was news about Nvidia itself (Table~\ref{tab:worked}). Over the news week the CAR was $-13.5\%$ ($t = -2.38$, $p = 0.017$): statistically significant. Nvidia then needed \textbf{92 trading days} to close back above its pre-DeepSeek price, and its 5-day volatility jumped from 40\% to 149\% a year.
+
+\begin{table}[t]
+\caption{Worked example (real data): Nvidia around the DeepSeek day. Returns in \%.}\label{tab:worked}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Date & Day & Actual & Expected & Abnormal & CAR \\
+\midrule
+2025-01-24 & $-1$ & $-3.12$ & $-0.76$ & $-2.36$ & $-0.52$ \\
+\textbf{2025-01-27} & \textbf{0} & $\mathbf{-16.97}$ & $\mathbf{-3.74}$ & $\mathbf{-13.23}$ & $\mathbf{-13.75}$ \\
+2025-01-28 & 1 & 8.93 & 2.29 & 6.64 & $-7.11$ \\
+2025-01-29 & 2 & $-4.10$ & $-1.18$ & $-2.92$ & $-10.03$ \\
+2025-01-30 & 3 & 0.77 & 1.43 & $-0.66$ & $-10.70$ \\
+2025-01-31 & 4 & $-3.67$ & $-1.40$ & $-2.27$ & $-12.97$ \\
+2025-02-03 & 5 & $-2.84$ & $-1.77$ & $-1.07$ & $-14.04$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{prices_2025-01-27}
+  \caption{DeepSeek shock: prices rebased to 100. Nvidia and the chip fund fell hard; utilities and gold barely moved.}
+  \label{fig:deepseek-prices}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{car_2025-01-27}
+  \caption{DeepSeek shock: cumulative abnormal return. Nvidia's drop is stock-specific and does not reverse within the week.}
+  \label{fig:deepseek-car}
+\end{figure}
+
+\subsection{All events at a glance}
+
+Figure~\ref{fig:heat-day0} shows the news-day abnormal return for every stock and event, and Figure~\ref{fig:heat-car} the abnormal return over the whole news week. Eleven of the 48 pairs are significant at 5\% (Table~\ref{tab:sig}). Three lessons stand out.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{heatmap_day0_abnormal}
+  \caption{News-day abnormal return (\%): the part of each move the market alone cannot explain. Red = hurt by the news, blue = helped.}
+  \label{fig:heat-day0}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{heatmap_car_week}
+  \caption{Cumulative abnormal return over the news week, days 0 to $+5$ (\%).}
+  \label{fig:heat-car}
+\end{figure*}
+
+\begin{table}[t]
+\caption{The 11 significant stock--event pairs ($p<0.05$). Day-0 and CAR in \%.}\label{tab:sig}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Event & Ticker & Day 0 & Abn. & CAR & $p$ \\
+\midrule
+DeepSeek & NVDA & $-17.0$ & $-13.2$ & $-13.5$ & 0.017 \\
+Tariffs & NVDA & $-7.8$ & $+4.3$ & $+15.3$ & 0.015 \\
+Tariffs & QQQ & $-5.4$ & $+1.1$ & $+3.0$ & 0.003 \\
+Tariffs & AAPL & $-9.2$ & $-5.0$ & $-8.4$ & 0.007 \\
+Tariffs & TLT & $+0.5$ & $+0.6$ & $-5.1$ & 0.016 \\
+Pause & AAPL & $+15.3$ & $+6.5$ & $+8.1$ & 0.011 \\
+Pause & EEM & $+6.9$ & $+1.6$ & $+4.8$ & 0.029 \\
+Pause & GLD & $+3.7$ & $+2.5$ & $+9.9$ & $<$0.001 \\
+AI selloff & NVDA & $-9.3$ & $-0.2$ & $-15.3$ & 0.001 \\
+Rebound & NVDA & $+31.5$ & $+22.5$ & $+13.8$ & 0.003 \\
+Rebound & TLT & $+0.3$ & $-0.5$ & $-3.1$ & 0.043 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Lesson 1: AI shocks were Nvidia's own news.} On the DeepSeek day, the probe crash and the rebound, Nvidia's abnormal returns were $-13.2\%$, $-6.9\%$ and $+22.5\%$: far beyond its usual link with the market. The chip fund SMH, which holds Nvidia, moved less, and the rest of the market barely reacted. Interestingly, Apple \emph{gained} 4.3\% abnormally on the DeepSeek day: cheaper AI is good news for device makers. After the 5 November selloff Nvidia kept sliding while the market steadied, so its news-week CAR reached $-15.3\%$ ($p=0.001$) even though its news-day abnormal return was almost zero.
+
+\paragraph{Lesson 2: tariff shocks were mostly market-wide.} On 3 April 2025 everything fell, so most abnormal returns are small: the market model already ``expects'' a high-beta stock to fall hard when the market falls 4.9\%. The clear exception is Apple, the company most exposed to tariffs on Chinese manufacturing: $-5.0\%$ abnormal on the day and $-8.4\%$ over the week ($p=0.007$). Its lowest close was 23\% below the pre-tariff price and it needed \textbf{87 trading days} to recover (Figure~\ref{fig:tariff-prices}). Long Treasury bonds, the usual safe haven, \emph{also} lost value over the tariff week (CAR $-5.1\%$), an unusual sign of stress. When the pause came, gold had the strongest abnormal gain of the week ($+9.9\%$, $p<0.001$), and Apple and emerging markets gained the most among stocks.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{prices_2025-04-03}
+  \caption{``Liberation Day'' tariffs: prices rebased to 100. Apple fell furthest and recovered slowest; gold rose after the first shock.}
+  \label{fig:tariff-prices}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{car_2025-04-03}
+  \caption{Tariff week: cumulative abnormal returns. Apple is the only stock with a large, lasting negative CAR.}
+  \label{fig:tariff-car}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{car_2025-04-09}
+  \caption{90-day tariff pause: gold, Apple and emerging markets gained the most beyond the market's rally.}
+  \label{fig:pause-car}
+\end{figure}
+
+\paragraph{Lesson 3: a straight line underestimates crashes.} On the tariff days Nvidia fell 7.8\% while its beta of 2.45 predicted about 12\%, giving a \emph{positive} abnormal return; on the pause day it rose 18.7\% against a predicted 25.8\%, giving a negative one. In extreme markets, high-beta stocks do not move in exact proportion. This is a known limit of the market model, not a bug, and the reason our heatmap shows blue for Nvidia on a crash day.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{prices_2026-11-20}
+  \caption{November 2026: Nvidia fell 14\% on the probe reports, then jumped 31.5\% on the next trading day.}
+  \label{fig:nov-prices}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{car_2026-11-20}
+  \caption{Nvidia probe crash and rebound: the abnormal return swings from about $-8\%$ to $+14\%$ in one day.}
+  \label{fig:nov-car}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{car_2026-11-05}
+  \caption{AI data-center selloff (5 Nov 2026): Nvidia's CAR keeps falling through the week.}
+  \label{fig:nov5-car}
+\end{figure}
+
+\subsection{The blind shock detector found the news}
+
+We ran \texttt{find\_shock\_days} with $z = 4$ (a move more than four times the usual size), telling it nothing about the news (Figures~\ref{fig:shock-spy} and~\ref{fig:shock-nvda}). For Nvidia it found exactly five shock days since mid-2024, and they are \emph{exactly} our five Nvidia-related events: the 23 November 2026 rebound ($z = 10.4$, the largest move in the data), DeepSeek ($z=-6.7$), the probe crash ($z=-5.1$), the tariff pause ($z=4.4$) and the 5 November selloff ($z=-4.1$). For the S\&P~500 it found seven, including all three tariff days and both November 2026 market days, plus 10 October 2025 and 18 December 2024. This independent check gives us confidence that our event list covers the real shocks of the period.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.49\textwidth]{shock_timeline_spy}\hfill
+  \includegraphics[width=0.49\textwidth]{shock_timeline_nvda}
+  \caption{Every daily move since June 2024 (blue up, red down) with shock days ($|z| \geq 4$) circled. Left: S\&P~500. Right: Nvidia.}
+  \label{fig:shock-spy}\label{fig:shock-nvda}
+\end{figure*}
+
+\subsection{Risk: how deep, how long}
+
+Table~\ref{tab:risk} summarises risk over January 2025 to December 2026. Nvidia was about three times as volatile as the S\&P~500 and at one point stood 47.5\% below its peak; on a bad day (1 in 20) it lost at least 4.4\%, against 1.6\% for the market. Bonds and utilities were the calmest. Gold, often seen as safe, still suffered a 35\% drawdown in this period. Figure~\ref{fig:dd} shows the drawdowns over time and Figure~\ref{fig:vol} how volatility spiked after each event: the market's 20-day volatility tripled after the tariffs, and Nvidia's reached about 140\% a year after the November 2026 swings.
+
+\begin{table}[t]
+\caption{Risk summary, Jan 2025 -- Dec 2026.}\label{tab:risk}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Ticker & Volatility & Max drawdown & VaR 95\% & VaR 99\% \\
+\midrule
+NVDA & 51.7\% & $-47.5\%$ & 4.4\% & 7.9\% \\
+SMH & 43.5\% & $-40.2\%$ & 4.2\% & 7.8\% \\
+AAPL & 29.5\% & $-30.2\%$ & 2.7\% & 5.0\% \\
+GLD & 25.5\% & $-34.9\%$ & 2.7\% & 4.1\% \\
+EEM & 24.2\% & $-24.4\%$ & 2.2\% & 5.0\% \\
+QQQ & 23.9\% & $-22.8\%$ & 2.1\% & 4.4\% \\
+SPY & 17.6\% & $-18.8\%$ & 1.6\% & 2.9\% \\
+XLU & 16.0\% & $-16.1\%$ & 1.5\% & 2.3\% \\
+TLT & 11.1\% & $-12.5\%$ & 1.1\% & 1.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Shock scorecards: news-day move, lowest close within 5 days and trading days to recover (``--'' = not yet recovered by 2 Dec 2026).}\label{tab:cards}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Event & Ticker & Day move & Lowest & Recovery \\
+\midrule
+DeepSeek & NVDA & $-17.0\%$ & $-18.2\%$ & 92 \\
+DeepSeek & SPY & $-1.4\%$ & $-1.7\%$ & 13 \\
+Tariffs & AAPL & $-9.2\%$ & $-23.0\%$ & 87 \\
+Tariffs & SPY & $-4.9\%$ & $-12.1\%$ & 20 \\
+Tariffs & NVDA & $-7.8\%$ & $-14.6\%$ & 4 \\
+AI selloff & NVDA & $-9.3\%$ & $-17.0\%$ & -- \\
+AI selloff & SPY & $-4.4\%$ & $-4.4\%$ & -- \\
+Probe crash & NVDA & $-14.0\%$ & $-14.0\%$ & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{drawdown}
+  \caption{Drawdown: how far each asset sat below its previous peak. Two deep valleys: April 2025 (tariffs) and November 2026 (AI selloff).}
+  \label{fig:dd}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{volatility}
+  \caption{Rolling 20-day volatility with event dates (dashed). Volatility jumps right after each shock.}
+  \label{fig:vol}
+\end{figure}
+
+%% ---------------------------------------------------------------
+\section{Design Decisions}\label{sec:decisions}
+
+\begin{itemize}
+  \item \textbf{Functions, not classes.} Every step is a plain function that takes and returns pandas objects, so users can mix ShockWave with their own pandas code and test each step alone. A class hierarchy would have added code without adding power.
+  \item \textbf{One exception type.} Users catch \texttt{ShockwaveError} only; messages always include a fix.
+  \item \textbf{Market model with a gap.} The estimation window ends ten trading days before the news, so pre-news rumours do not bias ``normal''. Window sizes are parameters with sensible defaults.
+  \item \textbf{Simple returns and adjusted prices.} Easy to explain (``+5\%''), and dividends and splits do not create fake jumps.
+  \item \textbf{Normal-approximation p-value.} With about 120 estimation days the t-distribution is very close to normal, and \texttt{math.erfc} keeps us inside the allowed packages (no SciPy).
+  \item \textbf{Fail soft where it is safe.} Weekend dates move forward, unknown tickers are skipped, and a failing pair in a scan is recorded, never silently dropped.
+  \item \textbf{Offline-first.} The CSV cache and the fake-market tests mean the package can be checked without internet.
+  \item \textbf{Readable charts.} One fixed color order, red/blue for loss/gain with grey for ``nothing'', direct labels on lines, and no dual axes.
+\end{itemize}
+
+%% ---------------------------------------------------------------
+\section{Challenges Faced}\label{sec:challenges}
+
+\begin{itemize}
+  \item \textbf{yfinance output format.} Recent versions return multi-level columns (\texttt{Close}/\texttt{NVDA}) and a Series for a single ticker. We normalise both shapes in \texttt{load\_prices}.
+  \item \textbf{News timing.} The tariffs were announced \emph{after} the market closed on 2 April 2025, so the first reaction day is 3 April. We store reaction days in the catalog, and the package moves non-trading days forward.
+  \item \textbf{Overlapping events.} The tariff announcement and the pause are four trading days apart, and the Nvidia crash and rebound are consecutive days, so one event's window contains the other. We report day-0 abnormal returns next to the CAR and flag this in the limitations. The 5 November 2026 selloff also falls inside the estimation window of the 23 November event, which raises its estimated beta.
+  \item \textbf{Extreme market days.} Linear beta overestimates high-beta moves on crash days (Lesson 3). We kept the standard model and explain the effect rather than hide it.
+  \item \textbf{Testing without a known answer.} Solved with the synthetic market that hides a known shock (Section~\ref{sec:tests}).
+  \item \textbf{Verifying 2026 news.} Press reports about November 2026 differ in detail. We used the price data itself to confirm which days were shocks (the blind detector) and cite news sources only for the stories.
+\end{itemize}
+
+%% ---------------------------------------------------------------
+\section{Documentation and Usage}\label{sec:docs}
+
+The repository README covers installation, a quick start with real output, more use cases (batch scans, custom events, blind shock detection, offline mode), an error-handling table, a plain-language explanation of the method and the team's contributions. Every public function has a docstring with arguments, return values and an example. Installation:
+
+\begin{lstlisting}[language=bash]
+git clone https://github.com/BhaveshMRA/shockwave-fe520.git
+cd shockwave-fe520
+pip install -e .
+python tests/test_shockwave.py
+python examples/run_analysis.py
+\end{lstlisting}
+
+A complete analysis in five lines:
+\begin{lstlisting}
+import shockwave as sw
+prices  = sw.load_prices(["AAPL", "SPY"], "2024-06-01", "2025-12-31")
+returns = sw.to_returns(prices)
+path, s = sw.event_study(returns, "AAPL", "2025-04-03")
+sw.plots.plot_car({"AAPL": path}, save="apple_tariffs.png")
+\end{lstlisting}
+
+%% ---------------------------------------------------------------
+\section{Team Contributions}\label{sec:team}
+
+The work was split by module so that each member owned a clear, testable part (Figure~\ref{fig:team}, Table~\ref{tab:team}). The plan in Figure~\ref{fig:gantt} shows how the pieces came together over seven weeks.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{diagram_team}
+  \caption{Roles and ownership.}
+  \label{fig:team}
+\end{figure}
+
+\begin{table}[t]
+\caption{Individual contributions.}\label{tab:team}
+\small
+\begin{tabular}{@{}p{1.6cm}p{6.0cm}@{}}
+\toprule
+Member & Contribution \\
+\midrule
+Bhavesh Maurya (lead) & Chose the topic with the team; designed the package structure; wrote \texttt{data.py} and \texttt{errors.py} (download, cache, cleaning, validation); packaging (\texttt{pyproject.toml}); the real-data case study \texttt{run\_analysis.py}; GitHub repository and README; report sections 1--3, 4.1, 8 and 10. All three wrote sections 11--13 together. \\
+Sanjana & Researched and dated the six events; wrote \texttt{events.py} (market model, abnormal returns, CAR, t-test, multi-event scan, blind shock detector); interpreted the results; report sections 4.2 and 7. \\
+Neha & Wrote \texttt{risk.py} (volatility, drawdown, VaR, recovery, scorecards) and \texttt{plots.py} (all charts); the diagrams; the offline test suite with the synthetic market; the slide deck; report sections 4.3--6 and 9. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{diagram_gantt}
+  \caption{Project plan by week and owner.}
+  \label{fig:gantt}
+\end{figure}
+
+%% ---------------------------------------------------------------
+\section{Limitations and Future Work}
+
+The market model is linear and uses one factor; on extreme days it over-predicts moves for high-beta stocks. Close-together events overlap. The p-value uses a normal approximation and assumes abnormal returns are independent from day to day. Event dates come from press reports. Future versions could add a multi-factor model (for example, adding a sector fund), cross-sectional tests that pool many stocks, intraday data to separate announcements made during trading hours, and an automatic link between detected shock days and news headlines. ShockWave is an educational tool, not investment advice.
+
+%% ---------------------------------------------------------------
+\section{Conclusion}
+
+ShockWave turns a classic finance method into four small, tested, documented Python modules that anyone can run on real data. Applied to 2025--2026, it shows that AI shocks were largely \emph{Nvidia's own} news, while tariff shocks were mostly \emph{market-wide} with Apple as the main exception, and that recovery can take anywhere from one day to four months. Most importantly for a layperson: a big red number in a headline is not the same as a big \emph{surprise}. ShockWave measures the surprise.
+
+\begin{thebibliography}{9}
+\bibitem{mackinlay1997} A.~C. MacKinlay. 1997. Event Studies in Economics and Finance. \emph{Journal of Economic Literature} 35, 1 (1997), 13--39.
+\bibitem{brownwarner1985} S.~J. Brown and J.~B. Warner. 1985. Using Daily Stock Returns: The Case of Event Studies. \emph{Journal of Financial Economics} 14, 1 (1985), 3--31.
+\bibitem{axios2026nvda} Axios. 2026. Nvidia shares plunge as Anthropic can't stop the AI selloff. 20 November 2026. \url{https://www.axios.com/2026/11/20/anthropic-ipo-nvidia-ai-tech-selloff}
+\bibitem{cnbc2026streak} CNBC. 2026. Nvidia stock plunges 14\%, wraps up longest weekly losing streak since 2008 financial crisis. 20 November 2026. \url{https://www.cnbc.com/2026/11/20/nvidias-7-week-losing-streak-is-longest-since-2008-financial-crisis.html}
+\bibitem{yahoo2026correction} Yahoo Finance. 2026. Stock market today: Dow and S\&P 500 enter correction, Nasdaq sinks as AI trade melts down. November 2026. \url{https://finance.yahoo.com/markets/live/stock-market-today-friday-november-19-dow-sp-500-nasdaq-anthropic-nvidia-141644188.html}
+\bibitem{yfinance} R.~Aroussi. yfinance: Download market data from Yahoo! Finance's API. \url{https://github.com/ranaroussi/yfinance}
+\bibitem{pandas} The pandas development team. pandas. \url{https://pandas.pydata.org}
+\bibitem{numpy} C.~R. Harris et al. 2020. Array programming with NumPy. \emph{Nature} 585 (2020), 357--362.
+\bibitem{matplotlib} J.~D. Hunter. 2007. Matplotlib: A 2D Graphics Environment. \emph{Computing in Science \& Engineering} 9, 3 (2007), 90--95.
+\end{thebibliography}
+
+\end{document}

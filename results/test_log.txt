@@ -1,0 +1,7 @@
+$ python tests/test_shockwave.py
+PASS  test_data
+[shockwave] 2025-05-31 was not a trading day; using 2025-06-02 instead.
+PASS  test_events
+PASS  test_risk
+PASS  test_plots
+All tests passed.

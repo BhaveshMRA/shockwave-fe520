@@ -1,0 +1,20 @@
+- Date in the wrong format
+    -> ShockwaveError: start '01/27/2025' is not a valid date. Use the format YYYY-MM-DD, for example '2025-04-03'.
+- Start after end
+    -> ShockwaveError: start (2025-06-01) must be before end (2025-01-01).
+- Ticker is a number
+    -> ShockwaveError: Every ticker must be a non-empty text symbol; these are not: [123].
+- Ticker not in the data
+    -> ShockwaveError: 'TSLA' is not in the data. Available: ['AAPL', 'EEM', 'GLD', 'NVDA', 'QQQ', 'SMH', 'SPY', 'TLT', 'XLU'].
+- Event before our data starts
+    -> ShockwaveError: Event date 2020-03-16 is outside the data (2024-06-04 to 2026-12-02). Download a wider date range.
+- Too little history before event
+    -> ShockwaveError: Not enough history before 2024-08-05 for NVDA: need 130 trading days, have 42. Download an earlier start date.
+- Too little data after event
+    -> ShockwaveError: Not enough data after 2026-12-01 for NVDA: need 5 more trading days. Use a later end date or a shorter window.
+- Window given backwards
+    -> ShockwaveError: window start (5) must not be after its end (0).
+- VaR level as a percent
+    -> ShockwaveError: level must be a decimal between 0 and 1 such as 0.95, got 95.
+- Missing CSV file
+    -> ShockwaveError: No file found at 'prices_2019.csv'.

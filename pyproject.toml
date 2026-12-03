@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shockwave"
+version = "1.0.0"
+description = "Measure how real-world news shocks (tariffs, AI selloffs) move stock prices."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Bhavesh Maurya" }, { name = "Sanjana" }, { name = "Neha" }]
+dependencies = ["pandas", "numpy", "matplotlib", "yfinance"]
+
+[tool.setuptools]
+packages = ["shockwave"]

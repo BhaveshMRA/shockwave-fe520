@@ -1,0 +1,220 @@
+
+==============================================================================
+1. DATA - download and clean prices (module: shockwave.data)
+==============================================================================
+Downloaded 9 tickers x 628 trading days (2024-06-03 to 2026-12-02). Missing values after cleaning: 0
+              AAPL    EEM     GLD    NVDA     QQQ     SMH     SPY    TLT    XLU
+Date                                                                           
+2026-11-30  354.00  59.76  332.15  152.31  658.15  449.22  732.92  81.51  43.56
+2026-12-01  351.19  60.42  330.62  156.42  670.01  467.13  739.05  79.88  43.89
+2026-12-02  350.95  59.96  335.41  151.72  666.26  455.42  738.86  79.80  44.50
+
+Events studied:
+                         name       date category
+            DeepSeek AI shock 2025-01-27       AI
+     'Liberation Day' tariffs 2025-04-03  Tariffs
+          90-day tariff pause 2025-04-09  Tariffs
+       AI data-center selloff 2026-11-05       AI
+Nvidia accounting-probe crash 2026-11-20       AI
+    Nvidia leadership rebound 2026-11-23       AI
+
+==============================================================================
+2. EVENT STUDY - abnormal returns and significance (module: shockwave.events)
+==============================================================================
+48 stock-event pairs studied, 0 skipped with an error.
+                        event ticker   beta  day0_return  day0_abnormal    car  t_stat  p_value  significant
+            DeepSeek AI shock   NVDA  2.649       -0.170         -0.132 -0.135  -2.380    0.017         True
+            DeepSeek AI shock    SMH  2.188       -0.098         -0.066 -0.042  -1.209    0.227        False
+            DeepSeek AI shock    QQQ  1.355       -0.029         -0.010  0.002   0.236    0.813        False
+            DeepSeek AI shock   AAPL  0.818        0.032          0.043  0.037   1.515    0.130        False
+            DeepSeek AI shock    EEM  0.680       -0.018         -0.008  0.002   0.093    0.926        False
+            DeepSeek AI shock    GLD  0.290       -0.010         -0.007  0.018   0.800    0.424        False
+            DeepSeek AI shock    TLT -0.082        0.012          0.011  0.016   0.720    0.471        False
+            DeepSeek AI shock    XLU  0.242       -0.023         -0.020 -0.015  -0.639    0.523        False
+     'Liberation Day' tariffs   NVDA  2.455       -0.078          0.043  0.153   2.425    0.015         True
+     'Liberation Day' tariffs    SMH  1.814       -0.087          0.003  0.054   1.566    0.117        False
+     'Liberation Day' tariffs    QQQ  1.303       -0.054          0.011  0.030   3.009    0.003         True
+     'Liberation Day' tariffs   AAPL  0.859       -0.092         -0.050 -0.084  -2.675    0.007         True
+     'Liberation Day' tariffs    EEM  0.521       -0.021          0.004 -0.043  -1.824    0.068        False
+     'Liberation Day' tariffs    GLD  0.115       -0.006         -0.002  0.016   0.716    0.474        False
+     'Liberation Day' tariffs    TLT  0.025        0.005          0.006 -0.051  -2.402    0.016         True
+     'Liberation Day' tariffs    XLU  0.361       -0.006          0.011 -0.027  -1.056    0.291        False
+          90-day tariff pause   NVDA  2.433        0.187         -0.069 -0.054  -0.863    0.388        False
+          90-day tariff pause    SMH  1.798        0.172         -0.017 -0.018  -0.517    0.605        False
+          90-day tariff pause    QQQ  1.302        0.120         -0.017 -0.010  -0.969    0.333        False
+          90-day tariff pause   AAPL  0.847        0.153          0.065  0.081   2.559    0.011         True
+          90-day tariff pause    EEM  0.504        0.069          0.016  0.048   2.182    0.029         True
+          90-day tariff pause    GLD  0.102        0.037          0.025  0.099   4.336    0.000         True
+          90-day tariff pause    TLT  0.006        0.006          0.006  0.003   0.134    0.893        False
+          90-day tariff pause    XLU  0.348        0.039          0.003  0.032   1.280    0.200        False
+       AI data-center selloff   NVDA  2.053       -0.093         -0.002 -0.153  -3.361    0.001         True
+       AI data-center selloff    SMH  2.826       -0.112          0.013  0.041   0.874    0.382        False
+       AI data-center selloff    QQQ  1.652       -0.065          0.008  0.018   1.341    0.180        False
+       AI data-center selloff   AAPL  0.285       -0.015         -0.005  0.008   0.200    0.842        False
+       AI data-center selloff    EEM  1.813       -0.058          0.023  0.022   0.786    0.432        False
+       AI data-center selloff    GLD  1.029        0.008          0.055 -0.027  -0.835    0.404        False
+       AI data-center selloff    TLT  0.319        0.002          0.017 -0.018  -1.293    0.196        False
+       AI data-center selloff    XLU  0.000       -0.007         -0.006  0.009   0.376    0.707        False
+Nvidia accounting-probe crash   NVDA  1.917       -0.140         -0.069  0.059   1.277    0.202        False
+Nvidia accounting-probe crash    SMH  2.659       -0.106         -0.008 -0.035  -0.708    0.479        False
+Nvidia accounting-probe crash    QQQ  1.611       -0.057          0.003 -0.012  -0.862    0.389        False
+Nvidia accounting-probe crash   AAPL  0.331       -0.019         -0.008 -0.002  -0.047    0.963        False
+Nvidia accounting-probe crash    EEM  1.602       -0.051          0.008  0.020   0.731    0.465        False
+Nvidia accounting-probe crash    GLD  0.816       -0.037         -0.006 -0.024  -0.688    0.492        False
+Nvidia accounting-probe crash    TLT  0.159        0.014          0.019  0.010   0.679    0.497        False
+Nvidia accounting-probe crash    XLU -0.014       -0.007         -0.008  0.013   0.531    0.596        False
+    Nvidia leadership rebound   NVDA  1.924        0.315          0.225  0.138   2.980    0.003         True
+    Nvidia leadership rebound    SMH  2.668        0.150          0.026 -0.012  -0.229    0.819        False
+    Nvidia leadership rebound    QQQ  1.614        0.070         -0.005 -0.011  -0.728    0.466        False
+    Nvidia leadership rebound   AAPL  0.328        0.019          0.002 -0.006  -0.131    0.896        False
+    Nvidia leadership rebound    EEM  1.608        0.074         -0.001  0.010   0.346    0.729        False
+    Nvidia leadership rebound    GLD  0.813        0.031         -0.006 -0.027  -0.789    0.430        False
+    Nvidia leadership rebound    TLT  0.158        0.003         -0.005 -0.031  -2.021    0.043         True
+    Nvidia leadership rebound    XLU -0.015        0.015          0.015  0.029   1.189    0.235        False
+
+Significant at 5%: 11 of 48 stock-event pairs.
+
+Worked example - Nvidia on the DeepSeek day:
+  normal relationship learned: NVDA = 0.009% + 2.65 x SPY
+            day  actual  expected  abnormal     car
+Date                                               
+2025-01-17   -5  0.0310    0.0267    0.0043  0.0043
+2025-01-21   -4  0.0227    0.0243   -0.0017  0.0026
+2025-01-22   -3  0.0443    0.0150    0.0293  0.0319
+2025-01-23   -2  0.0010    0.0146   -0.0135  0.0184
+2025-01-24   -1 -0.0312   -0.0076   -0.0236 -0.0052
+2025-01-27    0 -0.1697   -0.0374   -0.1323 -0.1375
+2025-01-28    1  0.0893    0.0229    0.0664 -0.0711
+2025-01-29    2 -0.0410   -0.0118   -0.0292 -0.1003
+2025-01-30    3  0.0077    0.0143   -0.0066 -0.1070
+2025-01-31    4 -0.0367   -0.0140   -0.0227 -0.1297
+2025-02-03    5 -0.0284   -0.0177   -0.0107 -0.1404
+
+==============================================================================
+2b. SHOCK DETECTOR - find big days without being told the news
+==============================================================================
+
+SPY: 7 days moved more than 4x their usual size. Top 8:
+            return_%  z_score
+Date                         
+2025-04-09     10.50     7.51
+2026-11-05     -4.41    -6.62
+2025-10-10     -2.70    -4.94
+2025-04-04     -5.85    -4.90
+2025-04-03     -4.93    -4.83
+2024-12-18     -2.98    -4.57
+2026-11-23      4.71     4.30
+
+NVDA: 5 days moved more than 4x their usual size. Top 8:
+            return_%  z_score
+Date                         
+2026-11-23     31.48    10.40
+2025-01-27    -16.97    -6.68
+2026-11-20    -14.01    -5.05
+2025-04-09     18.72     4.38
+2026-11-05     -9.26    -4.13
+
+==============================================================================
+3. RISK - how deep was the pain, how fast did it heal? (module: shockwave.risk)
+==============================================================================
+                        event ticker  day_move  week_move  worst_drop  recovery_days  vol_before  vol_after
+            DeepSeek AI shock   NVDA    -0.170     -0.158      -0.182           92.0       0.403      1.492
+            DeepSeek AI shock    SMH    -0.098     -0.068      -0.098           93.0       0.284      0.786
+            DeepSeek AI shock    QQQ    -0.029     -0.014      -0.029           13.0       0.186      0.258
+            DeepSeek AI shock   AAPL     0.032      0.059       0.023            0.0       0.201      0.334
+            DeepSeek AI shock    EEM    -0.018     -0.005      -0.018            3.0       0.144      0.224
+            DeepSeek AI shock    GLD    -0.010      0.011      -0.010            3.0       0.167      0.160
+            DeepSeek AI shock    TLT     0.012      0.006       0.006            0.0       0.144      0.110
+            DeepSeek AI shock    XLU    -0.023     -0.020      -0.037           15.0       0.177      0.266
+            DeepSeek AI shock    SPY    -0.014     -0.010      -0.017           13.0       0.137      0.144
+     'Liberation Day' tariffs   NVDA    -0.078      0.035      -0.146            4.0       0.658      1.727
+     'Liberation Day' tariffs    SMH    -0.087     -0.015      -0.159           20.0       0.390      1.662
+     'Liberation Day' tariffs    QQQ    -0.054     -0.021      -0.126           19.0       0.223      1.162
+     'Liberation Day' tariffs   AAPL    -0.092     -0.112      -0.230           87.0       0.285      1.572
+     'Liberation Day' tariffs    EEM    -0.021     -0.062      -0.123           20.0       0.166      0.763
+     'Liberation Day' tariffs    GLD    -0.006     -0.010      -0.050            5.0       0.127      0.391
+     'Liberation Day' tariffs    TLT     0.005     -0.028      -0.055            0.0       0.127      0.285
+     'Liberation Day' tariffs    XLU    -0.006     -0.043      -0.080           20.0       0.172      0.538
+     'Liberation Day' tariffs    SPY    -0.049     -0.028      -0.121           20.0       0.162      1.036
+          90-day tariff pause   NVDA     0.187      0.165       0.085            0.0       0.678      1.461
+          90-day tariff pause    SMH     0.172      0.128       0.080            0.0       0.447      1.403
+          90-day tariff pause    QQQ     0.120      0.101       0.068            0.0       0.273      0.954
+          90-day tariff pause   AAPL     0.153      0.172       0.104            0.0       0.384      1.165
+          90-day tariff pause    EEM     0.069      0.093       0.051            0.0       0.218      0.532
+          90-day tariff pause    GLD     0.037      0.082       0.037            0.0       0.146      0.264
+          90-day tariff pause    TLT     0.006     -0.006      -0.022            0.0       0.146      0.236
+          90-day tariff pause    XLU     0.039      0.063       0.032            0.0       0.209      0.288
+          90-day tariff pause    SPY     0.105      0.083       0.057            0.0       0.222      0.866
+       AI data-center selloff   NVDA    -0.093     -0.132      -0.170            NaN       0.356      0.848
+       AI data-center selloff    SMH    -0.112      0.005      -0.112            4.0       0.368      1.088
+       AI data-center selloff    QQQ    -0.065     -0.002      -0.065            NaN       0.180      0.627
+       AI data-center selloff   AAPL    -0.015      0.018      -0.020            2.0       0.220      0.280
+       AI data-center selloff    EEM    -0.058      0.007      -0.058            4.0       0.207      0.577
+       AI data-center selloff    GLD     0.008     -0.020      -0.047            0.0       0.246      0.281
+       AI data-center selloff    TLT     0.002     -0.010      -0.025            0.0       0.110      0.100
+       AI data-center selloff    XLU    -0.007      0.005      -0.011            2.0       0.156      0.138
+       AI data-center selloff    SPY    -0.044     -0.009      -0.044            NaN       0.106      0.412
+Nvidia accounting-probe crash   NVDA    -0.140      0.031      -0.140            1.0       0.441      2.776
+Nvidia accounting-probe crash    SMH    -0.106     -0.017      -0.106            1.0       0.467      1.606
+Nvidia accounting-probe crash    QQQ    -0.057      0.009      -0.057            1.0       0.248      0.763
+Nvidia accounting-probe crash   AAPL    -0.019      0.027      -0.019            2.0       0.223      0.234
+Nvidia accounting-probe crash    EEM    -0.051      0.024      -0.051            1.0       0.251      0.765
+Nvidia accounting-probe crash    GLD    -0.037     -0.002      -0.037            7.0       0.245      0.459
+Nvidia accounting-probe crash    TLT     0.014      0.011       0.011            0.0       0.106      0.159
+Nvidia accounting-probe crash    XLU    -0.007      0.017      -0.007            1.0       0.155      0.126
+Nvidia accounting-probe crash    SPY    -0.036      0.017      -0.036            1.0       0.159      0.487
+    Nvidia leadership rebound   NVDA     0.315      0.215       0.189            0.0       0.480      2.420
+    Nvidia leadership rebound    SMH     0.150      0.123       0.056            0.0       0.506      1.298
+    Nvidia leadership rebound    QQQ     0.070      0.082       0.042            0.0       0.271      0.553
+    Nvidia leadership rebound   AAPL     0.019      0.033       0.019            0.0       0.227      0.193
+    Nvidia leadership rebound    EEM     0.074      0.110       0.048            0.0       0.270      0.578
+    Nvidia leadership rebound    GLD     0.031      0.029       0.008            0.0       0.254      0.343
+    Nvidia leadership rebound    TLT     0.003      0.001      -0.019            0.0       0.110      0.125
+    Nvidia leadership rebound    XLU     0.015      0.020       0.015            0.0       0.155      0.108
+    Nvidia leadership rebound    SPY     0.047      0.062       0.039            0.0       0.174      0.335
+
+Risk summary, Jan 2025 - Dec 2026 (decimals: 0.30 = 30%):
+      volatility  max_drawdown  VaR_95  VaR_99
+NVDA       0.517        -0.475   0.044   0.079
+SMH        0.435        -0.402   0.042   0.078
+QQQ        0.239        -0.228   0.021   0.044
+AAPL       0.295        -0.302   0.027   0.050
+EEM        0.242        -0.244   0.022   0.050
+GLD        0.255        -0.349   0.027   0.041
+TLT        0.111        -0.125   0.011   0.018
+XLU        0.160        -0.161   0.015   0.023
+SPY        0.176        -0.188   0.016   0.029
+
+==============================================================================
+4. ERROR HANDLING DEMO - every mistake gives a friendly message
+==============================================================================
+- Date in the wrong format
+    -> ShockwaveError: start '01/27/2025' is not a valid date. Use the format YYYY-MM-DD, for example '2025-04-03'.
+- Start after end
+    -> ShockwaveError: start (2025-06-01) must be before end (2025-01-01).
+- Ticker is a number
+    -> ShockwaveError: Every ticker must be a non-empty text symbol; these are not: [123].
+- Ticker not in the data
+    -> ShockwaveError: 'TSLA' is not in the data. Available: ['AAPL', 'EEM', 'GLD', 'NVDA', 'QQQ', 'SMH', 'SPY', 'TLT', 'XLU'].
+- Event before our data starts
+    -> ShockwaveError: Event date 2020-03-16 is outside the data (2024-06-04 to 2026-12-02). Download a wider date range.
+- Too little history before event
+    -> ShockwaveError: Not enough history before 2024-08-05 for NVDA: need 130 trading days, have 42. Download an earlier start date.
+- Too little data after event
+    -> ShockwaveError: Not enough data after 2026-12-01 for NVDA: need 5 more trading days. Use a later end date or a shorter window.
+- Window given backwards
+    -> ShockwaveError: window start (5) must not be after its end (0).
+- VaR level as a percent
+    -> ShockwaveError: level must be a decimal between 0 and 1 such as 0.95, got 95.
+- Missing CSV file
+    -> ShockwaveError: No file found at 'prices_2019.csv'.
+
+Weekend date is moved, not rejected:
+[shockwave] 2025-04-05 was not a trading day; using 2025-04-07 instead.
+  event_date used: 2025-04-07
+
+==============================================================================
+DONE
+==============================================================================
+Tables: ['car_0_5_pct.csv', 'day0_abnormal_pct.csv', 'error_handling_demo.txt', 'event_catalog.csv', 'event_study_summary.csv', 'prices.csv', 'risk_summary.csv', 'run_log.txt', 'shock_days_NVDA.csv', 'shock_days_SPY.csv', 'shock_scorecards.csv', 'worked_example_nvda_deepseek.csv']
+Charts: 18 PNG files in results/figures/

@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "Measure how real-world news shocks (tariffs, AI selloffs) move stock prices."
 readme = "README.md"
 requires-python = ">=3.9"
-authors = [{ name = "Bhavesh Maurya" }, { name = "Sanjana" }, { name = "Neha" }]
+authors = [{ name = "Bhavesh Maurya" }, { name = "Sanjana Malavalli Suresh" }, { name = "Neha Shridar" }]
 dependencies = ["pandas", "numpy", "matplotlib", "yfinance"]
 
 [tool.setuptools]

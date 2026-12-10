@@ -59,7 +59,7 @@ events.to_csv(os.path.join(OUT, "event_catalog.csv"), index=False)
 print("\nEvents studied:")
 print(events[["name", "date", "category"]].to_string(index=False))
 
-# ---------------------------------------------------------------- 2. events (Sanjana)
+# ---------------------------------------------------------------- 2. events (Sanjana Malavalli Suresh)
 banner("2. EVENT STUDY - abnormal returns and significance (module: shockwave.events)")
 table = sw.scan_events(returns, list(TICKERS), events, market=MARKET, window=(0, 5))
 table.to_csv(os.path.join(OUT, "event_study_summary.csv"), index=False)
@@ -120,7 +120,7 @@ sw.plots.plot_shock_timeline(returns, "NVDA", detected["NVDA"], labels=labels,
                              save=os.path.join(FIG, "shock_timeline_nvda.png"))
 plt.close("all")
 
-# ---------------------------------------------------------------- 3. risk (Neha)
+# ---------------------------------------------------------------- 3. risk (Neha Shridar)
 banner("3. RISK - how deep was the pain, how fast did it heal? (module: shockwave.risk)")
 cards = []
 for _, ev in events.iterrows():

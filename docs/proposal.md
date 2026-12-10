@@ -1,6 +1,6 @@
 # FE 520 Project Proposal — ShockWave: How Headlines Move Markets
 
-**Team:** Bhavesh Maurya (lead), Sanjana, Neha
+**Team:** Bhavesh Maurya (lead), Sanjana Malavalli Suresh, Neha Shridar
 
 ## 1. The package, its purpose and audience
 
@@ -21,9 +21,9 @@ a light, readable event-study tool.
 | # | Module | Owner | Functions |
 |---|---|---|---|
 | 1 | Data | Bhavesh | download prices (yfinance), cache to CSV, clean (sort, dedupe, fill gaps), returns, date parsing |
-| 2 | Event study | Sanjana | market model (alpha, beta), abnormal returns, CAR, t-test + p-value, multi-event scan, blind shock detector, catalog of real events |
-| 3 | Risk | Neha | volatility, drawdown, Value at Risk, days to recover, shock scorecard |
-| 4 | Visualization | Neha | rebased price paths, CAR paths, heatmaps, shock timeline, drawdown, volatility |
+| 2 | Event study | Sanjana Malavalli Suresh | market model (alpha, beta), abnormal returns, CAR, t-test + p-value, multi-event scan, blind shock detector, catalog of real events |
+| 3 | Risk | Neha Shridar | volatility, drawdown, Value at Risk, days to recover, shock scorecard |
+| 4 | Visualization | Neha Shridar | rebased price paths, CAR paths, heatmaps, shock timeline, drawdown, volatility |
 
 ## 3. Handling user errors
 

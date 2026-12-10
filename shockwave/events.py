@@ -1,6 +1,6 @@
 """Event-study module: did the news really move the stock, or was it just the market?
 
-Owner: Sanjana
+Owner: Sanjana Malavalli Suresh
 
 The idea in plain words:
 1. Look at a "normal" period before the news (the estimation window) and learn

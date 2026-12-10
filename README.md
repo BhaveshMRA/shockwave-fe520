@@ -12,7 +12,7 @@ We used it on the biggest market shocks of 2025–2026: the **DeepSeek AI shock*
 tariffs** and the **90-day tariff pause**, and the **November 2026 AI selloff** (Nvidia crash and
 record rebound).
 
-FE 520 final project · Stevens Institute of Technology · Team: **Bhavesh Maurya, Sanjana, Neha**
+FE 520 final project · Stevens Institute of Technology · Team: **Bhavesh Maurya, Sanjana Malavalli Suresh, Neha Shridar**
 
 ![News-day abnormal returns](results/figures/heatmap_day0_abnormal.png)
 
@@ -29,9 +29,9 @@ FE 520 final project · Stevens Institute of Technology · Team: **Bhavesh Maury
 | Module | Owner | What it does | Main functions |
 |---|---|---|---|
 | `shockwave.data` | Bhavesh | Download, clean, validate prices | `load_prices`, `load_csv`, `clean_prices`, `to_returns`, `parse_date` |
-| `shockwave.events` | Sanjana | Event study: abnormal return, CAR, t-test; blind shock detector; real event catalog | `event_study`, `scan_events`, `find_shock_days`, `EVENTS` |
-| `shockwave.risk` | Neha | Volatility, drawdown, Value at Risk, recovery time, one-line shock scorecard | `annualized_volatility`, `max_drawdown`, `value_at_risk`, `recovery_days`, `shock_scorecard` |
-| `shockwave.plots` | Neha | Charts for everything above | `plot_event_prices`, `plot_car`, `plot_heatmap`, `plot_shock_timeline`, `plot_drawdown`, `plot_volatility` |
+| `shockwave.events` | Sanjana Malavalli Suresh | Event study: abnormal return, CAR, t-test; blind shock detector; real event catalog | `event_study`, `scan_events`, `find_shock_days`, `EVENTS` |
+| `shockwave.risk` | Neha Shridar | Volatility, drawdown, Value at Risk, recovery time, one-line shock scorecard | `annualized_volatility`, `max_drawdown`, `value_at_risk`, `recovery_days`, `shock_scorecard` |
+| `shockwave.plots` | Neha Shridar | Charts for everything above | `plot_event_prices`, `plot_car`, `plot_heatmap`, `plot_shock_timeline`, `plot_drawdown`, `plot_volatility` |
 
 Only the allowed packages are used: **pandas, numpy, matplotlib, datetime, yfinance**
 (plus Python's built-in `math` and `os`).
@@ -167,8 +167,8 @@ slides/             15-minute presentation (PPTX)
 | Member | Role | Contribution |
 |---|---|---|
 | **Bhavesh Maurya** | Project lead · data & integration | `data.py`, `errors.py`, packaging, case-study script, GitHub, README |
-| **Sanjana** | Event-study analyst | `events.py` (event study, CAR, t-test, shock detector), event research |
-| **Neha** | Risk & visualization | `risk.py`, `plots.py`, diagrams, test suite, slides |
+| **Sanjana Malavalli Suresh** | Event-study analyst | `events.py` (event study, CAR, t-test, shock detector), event research |
+| **Neha Shridar** | Risk & visualization | `risk.py`, `plots.py`, diagrams, test suite, slides |
 
 ## Limitations
 

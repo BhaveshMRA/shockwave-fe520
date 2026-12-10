@@ -49,9 +49,9 @@ def architecture():
     fig, ax = canvas(12, 6)
     box(ax, 0.2, 2.4, 2.2, 1.4, "Yahoo Finance", "via yfinance\ndaily prices", fill="#e8e8e8")
     box(ax, 3.0, 2.1, 2.5, 2.0, "data.py", "load_prices · clean_prices\nto_returns · load_csv\nparse_date\n(Bhavesh)", fill=BLUE, color="white")
-    box(ax, 6.2, 3.8, 2.6, 1.9, "events.py", "EVENTS catalog\nevent_study · scan_events\nfind_shock_days\n(Sanjana)", fill=ORANGE, color="white")
-    box(ax, 6.2, 0.5, 2.6, 1.9, "risk.py", "volatility · drawdown\nvalue_at_risk\nrecovery_days · scorecard\n(Neha)", fill=AQUA, color="white")
-    box(ax, 9.5, 2.1, 2.3, 2.0, "plots.py", "prices · CAR paths\nheatmaps · timelines\ndrawdown · volatility\n(Neha)", fill=VIOLET, color="white")
+    box(ax, 6.2, 3.8, 2.6, 1.9, "events.py", "EVENTS catalog\nevent_study · scan_events\nfind_shock_days\n(Sanjana Malavalli Suresh)", fill=ORANGE, color="white")
+    box(ax, 6.2, 0.5, 2.6, 1.9, "risk.py", "volatility · drawdown\nvalue_at_risk\nrecovery_days · scorecard\n(Neha Shridar)", fill=AQUA, color="white")
+    box(ax, 9.5, 2.1, 2.3, 2.0, "plots.py", "prices · CAR paths\nheatmaps · timelines\ndrawdown · volatility\n(Neha Shridar)", fill=VIOLET, color="white")
     box(ax, 3.0, 4.7, 2.5, 1.0, "errors.py", "ShockwaveError", fill=PANEL)
     arrow(ax, (2.45, 3.1), (2.95, 3.1), text="prices")
     arrow(ax, (5.55, 3.4), (6.15, 4.4), text="returns")
@@ -104,13 +104,13 @@ def team():
     fig, ax = canvas(12, 3.3)
     people = [("Bhavesh Maurya", "Project lead · Data & integration",
                "data.py, errors.py, packaging\ncase-study script, GitHub, README\nReport: intro, design, docs", BLUE),
-              ("Sanjana", "Event-study analyst",
+              ("Sanjana Malavalli Suresh", "Event-study analyst",
                "events.py: event study, CAR,\nt-test, shock detector\nevent research\nReport: method + results", ORANGE),
-              ("Neha", "Risk & visualization",
+              ("Neha Shridar", "Risk & visualization",
                "risk.py, plots.py, diagrams\ntest suite, slide deck\nReport: risk + testing", AQUA)]
     for i, (n, role, body, c) in enumerate(people):
         x = 0.2 + i * 3.95
-        box(ax, x, 0.2, 3.6, 2.9, n, "", fill=c, color="white", size=14)
+        box(ax, x, 0.2, 3.6, 2.9, n, "", fill=c, color="white", size=12.5)
         ax.text(x + 1.8, 2.3, role, ha="center", fontsize=10.5, color="white", style="italic")
         ax.text(x + 1.8, 1.9, body, ha="center", va="top", fontsize=10, color="white", linespacing=1.6)
     save(fig, "diagram_team.png")

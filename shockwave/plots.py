@@ -1,6 +1,6 @@
 """Visualization module: charts that tell the story of a market shock.
 
-Owner: Neha
+Owner: Neha Shridar
 
 All charts use matplotlib, return the Figure, and save a PNG when `save` is
 given. Colors follow one fixed order so a ticker keeps its color everywhere.

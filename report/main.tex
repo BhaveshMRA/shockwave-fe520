@@ -34,14 +34,14 @@
   \state{NJ}
   \country{USA}}
 
-\author{Neha Shridar}
+\author{Neha Sridhara}
 \affiliation{%
   \institution{Stevens Institute of Technology}
   \city{Hoboken}
   \state{NJ}
   \country{USA}}
 
-\renewcommand{\shortauthors}{Maurya, Malavalli Suresh and Shridar}
+\renewcommand{\shortauthors}{Maurya, Malavalli Suresh and Sridhara}
 
 \begin{abstract}
 When stocks crash, the news always offers a reason: ``tariffs'', ``AI fears'', ``an accounting probe''. But was the stock really hit by the news, or was the whole market just falling? We built \textbf{ShockWave}, a Python package that answers this with an \emph{event study}. It downloads real prices with \texttt{yfinance}, learns how a stock normally moves with the market, measures the extra (``abnormal'') move after the news, tests whether that move is bigger than everyday noise, and scores the damage: drawdown, Value at Risk and days to recover. The package has four modules (data, events, risk, plots), uses only pandas, numpy, matplotlib, datetime and yfinance, and turns every user mistake into a plain-English \texttt{ShockwaveError}. We applied it to six real shocks of 2025--2026 across eight assets: the DeepSeek AI shock, the ``Liberation Day'' tariffs and the 90-day pause, and the November 2026 AI selloff. Nvidia's 17.0\% fall on the DeepSeek day was mostly its own: the market explains only 3.7 points of it (abnormal $-13.2\%$, $p=0.017$), and it took 92 trading days to recover. Tariff shocks, in contrast, were mostly \emph{market-wide}: Apple was the clear exception (abnormal $-8.4\%$ over the week, $p=0.007$, 87 days to recover). A blind shock detector, told nothing about the news, flagged all five Nvidia event days as its five biggest moves since mid-2024. Code: \url{https://github.com/BhaveshMRA/shockwave-fe520}.
@@ -76,8 +76,8 @@ Module & Owner & Functions \\
 \midrule
 \texttt{data} & Bhavesh Maurya & \texttt{load\_prices}, \texttt{load\_csv}, \texttt{clean\_prices}, \texttt{to\_returns}, \texttt{parse\_date} \\
 \texttt{events} & Sanjana Malavalli Suresh & \texttt{event\_study}, \texttt{scan\_events}, \texttt{find\_shock\_days}, \texttt{EVENTS} catalog \\
-\texttt{risk} & Neha Shridar & \texttt{annualized\_volatility}, \texttt{max\_drawdown}, \texttt{value\_at\_risk}, \texttt{recovery\_days}, \texttt{shock\_scorecard} \\
-\texttt{plots} & Neha Shridar & price paths, CAR paths, heatmaps, shock timeline, drawdown, volatility \\
+\texttt{risk} & Neha Sridhara & \texttt{annualized\_volatility}, \texttt{max\_drawdown}, \texttt{value\_at\_risk}, \texttt{recovery\_days}, \texttt{shock\_scorecard} \\
+\texttt{plots} & Neha Sridhara & price paths, CAR paths, heatmaps, shock timeline, drawdown, volatility \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -186,7 +186,7 @@ Nvidia rebound & 2026-11-23 & leadership worries ease; record snap-back \\
 \end{tabular}
 \end{table}
 
-\subsection{Risk module (Neha Shridar)}
+\subsection{Risk module (Neha Sridhara)}
 
 The risk module translates moves into pain a layperson understands:
 \textbf{volatility} (how jumpy, annualised: $\text{std}\times\sqrt{252}$);
@@ -195,7 +195,7 @@ The risk module translates moves into pain a layperson understands:
 \textbf{recovery days} (trading days until the price closed back at its pre-news level);
 and \textbf{\texttt{shock\_scorecard}}, which combines the news-day move, the week's move, the lowest point, recovery time and volatility before versus after.
 
-\subsection{Visualization module (Neha Shridar)}
+\subsection{Visualization module (Neha Sridhara)}
 
 Six chart functions cover every result: prices rebased to 100 on the day before the news; CAR paths; red--blue heatmaps (red = hurt, blue = helped, grey = nothing); daily-return timelines with shock days circled; drawdown (``underwater'') charts; and rolling volatility with event dates marked. Colors follow one fixed order so a ticker keeps its color across charts, and every function returns the figure and optionally saves a PNG.
 
@@ -558,7 +558,7 @@ Member & Contribution \\
 \midrule
 Bhavesh Maurya (lead) & Chose the topic with the team; designed the package structure; wrote \texttt{data.py} and \texttt{errors.py} (download, cache, cleaning, validation); packaging (\texttt{pyproject.toml}); the real-data case study \texttt{run\_analysis.py}; GitHub repository and README; report sections 1--3, 4.1, 8 and 10. All three wrote sections 11--13 together. \\
 Sanjana Malavalli Suresh & Researched and dated the six events; wrote \texttt{events.py} (market model, abnormal returns, CAR, t-test, multi-event scan, blind shock detector); interpreted the results; report sections 4.2 and 7. \\
-Neha Shridar & Wrote \texttt{risk.py} (volatility, drawdown, VaR, recovery, scorecards) and \texttt{plots.py} (all charts); the diagrams; the offline test suite with the synthetic market; the slide deck; report sections 4.3--6 and 9. \\
+Neha Sridhara & Wrote \texttt{risk.py} (volatility, drawdown, VaR, recovery, scorecards) and \texttt{plots.py} (all charts); the diagrams; the offline test suite with the synthetic market; the slide deck; report sections 4.3--6 and 9. \\
 \bottomrule
 \end{tabular}
 \end{table}

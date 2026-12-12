@@ -1,6 +1,6 @@
 """Risk module: how much pain did a shock cause, and how fast did it heal?
 
-Owner: Neha Shridar
+Owner: Neha Sridhara
 
 Plain-English measures built with numpy and pandas:
 - volatility     : how wildly a stock swings (annualised, 0.30 = 30% a year)

@@ -120,7 +120,7 @@ sw.plots.plot_shock_timeline(returns, "NVDA", detected["NVDA"], labels=labels,
                              save=os.path.join(FIG, "shock_timeline_nvda.png"))
 plt.close("all")
 
-# ---------------------------------------------------------------- 3. risk (Neha Shridar)
+# ---------------------------------------------------------------- 3. risk (Neha Sridhara)
 banner("3. RISK - how deep was the pain, how fast did it heal? (module: shockwave.risk)")
 cards = []
 for _, ev in events.iterrows():

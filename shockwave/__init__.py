@@ -9,8 +9,8 @@ Modules
 -------
 data    (Bhavesh Maurya)            download, clean and validate prices
 events  (Sanjana Malavalli Suresh) event study: abnormal returns, CAR, t-test, shock detector
-risk    (Neha Shridar)             volatility, drawdown, Value at Risk, recovery time
-plots   (Neha Shridar)             charts for all of the above
+risk    (Neha Sridhara)            volatility, drawdown, Value at Risk, recovery time
+plots   (Neha Sridhara)            charts for all of the above
 """
 from .errors import ShockwaveError
 from .data import load_prices, load_csv, clean_prices, to_returns, parse_date
